@@ -1,0 +1,252 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap");
+
+@import "tailwindcss";
+
+
+/* ── Design tokens registered with Tailwind v4 ───────────────────────── */
+/* Each --color-*, --font-*, --tracking-* here generates the matching
+   utility class (bg-bg, text-ink, font-mono, tracking-tight2, …). */
+@theme {
+    --color-bg: #0b0d11;
+    --color-surface: #14171c;
+    --color-surface-2: #181c22;
+    --color-surface-3: #1f242c;
+    --color-ink: #e8eaee;
+    --color-ink-2: #c5c9d1;
+    --color-muted: #888e99;
+    --color-muted-2: #5b626d;
+    --color-line: #232831;
+    --color-line-strong: #2e343f;
+    --color-accent: #ff7a4a;
+    --color-accent-ink: #ffb697;
+    --color-accent-tint: #2a1812;
+    --color-accent-tint-2: #3a2419;
+    --color-good: #6ec88e;
+    --color-warn: #e0b259;
+    --color-good-tint: #142219;
+    --color-warn-tint: #221d12;
+
+    --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+    --tracking-tightish: -0.01em;
+    --tracking-tight2: -0.015em;
+    --tracking-tight3: -0.022em;
+}
+
+/* Short aliases so raw CSS / inline styles can keep using var(--bg) etc. */
+:root {
+    --bg: var(--color-bg);
+    --surface: var(--color-surface);
+    --surface-2: var(--color-surface-2);
+    --surface-3: var(--color-surface-3);
+    --ink: var(--color-ink);
+    --ink-2: var(--color-ink-2);
+    --muted: var(--color-muted);
+    --muted-2: var(--color-muted-2);
+    --line: var(--color-line);
+    --line-strong: var(--color-line-strong);
+    --accent: var(--color-accent);
+    --accent-ink: var(--color-accent-ink);
+    --accent-tint: var(--color-accent-tint);
+    --accent-tint-2: var(--color-accent-tint-2);
+    --good: var(--color-good);
+    --warn: var(--color-warn);
+    --good-tint: var(--color-good-tint);
+    --warn-tint: var(--color-warn-tint);
+}
+
+@layer base {
+
+    html,
+    body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 13.5px;
+        line-height: 1.5;
+        letter-spacing: -0.005em;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background: var(--accent-tint-2);
+        color: var(--accent-ink);
+    }
+}
+
+/* ── Component classes — multi-element / pseudo-heavy bits ───────────── */
+@layer components {
+
+    /* Lens brand mark — dark circle with terracotta dot + handle */
+    .rl-brand-mark {
+        @apply inline-flex w-6 h-6 rounded-full items-center justify-center relative shrink-0;
+        background: var(--ink);
+        box-shadow: 0 0 0 1px var(--line-strong), 0 2px 8px rgb(0 0 0 / 40%);
+    }
+
+    .rl-brand-mark::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 2px var(--bg);
+    }
+
+    .rl-brand-mark::after {
+        content: "";
+        position: absolute;
+        right: -3px;
+        bottom: -3px;
+        width: 10px;
+        height: 2.5px;
+        border-radius: 2px;
+        background: var(--ink);
+        transform: rotate(45deg);
+        box-shadow: 0 0 0 1.5px var(--bg);
+    }
+
+    /* Loading row indicator */
+    .rl-spinner {
+        @apply w-3 h-3 rounded-full;
+        border: 2px solid var(--line-strong);
+        border-top-color: var(--accent);
+        animation: rl-spin .8s linear infinite;
+    }
+
+    .rl-spinner-done {
+        @apply w-3 h-3 rounded-full relative;
+        background: var(--good);
+    }
+
+    .rl-spinner-done::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M2.5 6l2.5 2.5L9.5 3.5' fill='none' stroke='%230b0d11' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / 10px;
+    }
+
+    @keyframes rl-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Score track — observed-range bar with median + your-mark */
+    .rl-score-track {
+        @apply relative h-[22px] rounded;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+    }
+
+    .rl-score-track .observed {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: color-mix(in oklab, var(--accent-tint) 80%, var(--surface));
+        border-left: 1px dashed var(--accent-tint-2);
+        border-right: 1px dashed var(--accent-tint-2);
+    }
+
+    .rl-score-track .median {
+        position: absolute;
+        top: 3px;
+        bottom: 3px;
+        width: 1.5px;
+        background: var(--muted);
+    }
+
+    .rl-score-track .you {
+        position: absolute;
+        top: -3px;
+        bottom: -3px;
+        width: 3px;
+        border-radius: 2px;
+        background: var(--ink);
+    }
+
+    .rl-score-track[data-status="good"] .you {
+        background: var(--good);
+    }
+
+    .rl-score-track[data-status="under"] .you {
+        background: var(--warn);
+    }
+
+    .rl-score-track[data-status="over"] .you {
+        background: var(--accent);
+    }
+
+    /* Term highlight — applied to <mark> inside the draft editor */
+    .rl-mark {
+        background: color-mix(in oklab, var(--accent-tint) 70%, transparent);
+        color: var(--ink);
+        padding: 1px 4px;
+        border-radius: 3px;
+        border-bottom: 1px solid var(--accent);
+    }
+
+    .rl-mark[data-cat="2"] {
+        background: color-mix(in oklab, var(--good-tint) 80%, transparent);
+        border-bottom-color: var(--good);
+    }
+
+    .rl-mark[data-cat="3"] {
+        background: color-mix(in oklab, var(--warn-tint) 80%, transparent);
+        border-bottom-color: var(--warn);
+    }
+
+    /* Missing-section callout in the editor */
+    .rl-missing {
+        @apply my-[18px] rounded-md p-3 text-[13px];
+        border: 1px dashed var(--accent);
+        background: color-mix(in oklab, var(--accent-tint) 40%, transparent);
+        color: var(--accent-ink);
+    }
+
+    .rl-missing-label {
+        @apply font-mono uppercase tracking-[.12em] text-[10px] mb-1 flex items-center gap-1.5;
+    }
+
+    .rl-missing-label::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--accent);
+    }
+
+    /* Word-count median pin */
+    .rl-wc-median {
+        @apply absolute top-[-4px] bottom-[-4px] w-[2px];
+        background: var(--accent);
+    }
+
+    .rl-wc-median::after {
+        content: attr(data-label);
+        position: absolute;
+        top: -16px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--accent);
+        white-space: nowrap;
+    }
+
+    /* Scrollbar — keep slate-themed */
+    .rl-scroll::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .rl-scroll::-webkit-scrollbar-thumb {
+        background: var(--line-strong);
+        border-radius: 4px;
+    }
+
+    .rl-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+}
